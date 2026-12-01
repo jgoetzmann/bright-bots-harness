@@ -1,12 +1,4 @@
 {
-  "usage": {
-    "claude-night": [
-      {
-        "at": "2026-11-24T05:56:05.103626151Z",
-        "minutes": 9.246704627766666
-      }
-    ]
-  },
   "items": {
     "174": {
       "branch": "nightbot/174-i18n-datadashsortdiscovergame-full-compo",

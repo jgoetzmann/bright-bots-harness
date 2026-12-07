@@ -321,7 +321,7 @@ func (w *Worker) build() {
 	if o != nil {
 		w.result.Report = o.Answer
 	}
-	w.commit(head, fmt.Sprintf("%s (#%d)", w.Plan.Title, w.Plan.Number))
+	w.commit(head, w.Cfg.CommitSubject(w.Plan.Title, w.Plan.Title, fmt.Sprintf(" (#%d)", w.Plan.Number)))
 	if !w.hasChange(base) {
 		switch {
 		case w.result.RateLimited:
@@ -375,7 +375,7 @@ func (w *Worker) revise() {
 	if o != nil {
 		w.result.Report = o.Answer
 	}
-	w.commit(head, fmt.Sprintf("Revise #%d", w.Plan.Number))
+	w.commit(head, w.Cfg.CommitSubject(w.Plan.Title, fmt.Sprintf("Revise #%d", w.Plan.Number), ""))
 	if ok {
 		ok = w.checksAndFix(base)
 	}
@@ -581,7 +581,7 @@ func (w *Worker) checksAndFix(base string) bool {
 			"findings": "(none: only the checks)"})
 		head := w.Repo.MustGit("rev-parse", "HEAD")
 		o, ok := w.call("fix", true, prompt)
-		w.commit(head, fmt.Sprintf("Fix the checks (#%d)", w.Plan.Number))
+		w.commit(head, w.Cfg.CommitSubject(w.Plan.Title, "Fix the checks", fmt.Sprintf(" (#%d)", w.Plan.Number)))
 		if o != nil && o.Answer != "" {
 			w.result.Report += "\n\n**Check fix " + fmt.Sprint(pass) + ":** " + o.Answer
 		}
@@ -652,7 +652,7 @@ func (w *Worker) reviewLoop(base string) {
 			"checks":   prompts.Fence("checks", w.checksText(w.result.Checks))})
 		head := w.Repo.MustGit("rev-parse", "HEAD")
 		o, ok := w.call("fix", true, prompt)
-		w.commit(head, fmt.Sprintf("Address review round %d (#%d)", round, w.Plan.Number))
+		w.commit(head, w.Cfg.CommitSubject(w.Plan.Title, fmt.Sprintf("Address review round %d", round), fmt.Sprintf(" (#%d)", w.Plan.Number)))
 		if o != nil && o.Answer != "" {
 			w.result.Report += fmt.Sprintf("\n\n**After review %d:** %s", round, o.Answer)
 		}

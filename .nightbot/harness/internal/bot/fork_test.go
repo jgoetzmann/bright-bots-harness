@@ -739,3 +739,23 @@ func TestFork_SetupTurnsOnTheForksActionsAndTheStatusIssueIsPinned(t *testing.T)
 		t.Fatalf("the status issue should be pinned: %v %v", status, e.queue.Pinned)
 	}
 }
+
+// With commit_style "conventional" every commit the bot makes passes a Conventional Commits lint
+// such as @commitlint/config-conventional: the build's, a review round's and a revision's.
+func TestFork_ConventionalCommitSubjects(t *testing.T) {
+	e := newForkEnv(t, func(cfg map[string]any) { cfg["commit_style"] = "conventional" })
+	block := `{"verdict": "request_changes", "summary": "no", "findings": [{"severity": "blocking", "problem": "wrong"}]}`
+	os.WriteFile(filepath.Join(e.fakeDir, "verdicts"), []byte(block+"\n"), 0o644)
+	issue, _ := e.upstreamOpen()
+	e.bot.queueForkRevision(issue, "@boss asked: say it twice", false)
+	p, r := e.run("revise")
+	if r.Outcome != job.Approved {
+		t.Fatalf("revise: %+v", r)
+	}
+	base := git(t, e.upGit, "rev-parse", "main") // the fork's main is the sandbox, which has the build
+	got := strings.Split(git(t, e.forkGit, "log", "--reverse", "--no-merges", "--format=%s", base+".."+p.Branch), "\n")
+	want := []string{"chore: fix the quiz's keyboard focus (#1)", "chore: address review round 1 (#1)", "chore: revise #1"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("subjects:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}

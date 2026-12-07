@@ -39,6 +39,11 @@ func (c *Config) Validate() error {
 	default:
 		add("merge_method %q: squash, merge or rebase", c.MergeMethod)
 	}
+	switch c.CommitStyle {
+	case "plain", "conventional":
+	default:
+		add("commit_style %q: plain or conventional", c.CommitStyle)
+	}
 	if c.PlanGate || c.Forked() {
 		for _, a := range c.Approvers {
 			if !c.Trust[strings.ToLower(strings.TrimPrefix(a, "@"))] {

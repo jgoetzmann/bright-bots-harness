@@ -27,6 +27,7 @@
   "required_checks": [],
   "auto_merge": false,
   "merge_method": "squash",
+  "commit_style": "conventional",
   "merge_queue": false,
 
   "checks": [

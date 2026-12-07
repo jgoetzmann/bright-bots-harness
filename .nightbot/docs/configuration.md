@@ -23,6 +23,7 @@ fields are errors, so a typo never silently does nothing.
 | `required_checks` | `[]` | the checks the default branch must require before the bot turns auto-merge on; `setup --repo-settings` requires them (in a ruleset with `merge_queue`, in branch protection without) |
 | `auto_merge` | `true` | turn on auto-merge for an approved change; off, a person merges every one |
 | `merge_method` | `squash` | `squash`, `merge` or `rebase` (with a merge queue, the queue's rule) |
+| `commit_style` | `plain` | the subjects of the commits the harness makes: `plain` (`Add hello (#12)`), or `conventional` (`chore: add hello (#12)`) for a repository whose CI lints commits with commitlint's `config-conventional`. An item titled with a type and scope (`fix(auth): …`) gives every commit of its work that type and scope; any other gets `chore` |
 | `merge_queue` | `false` | merge through a merge queue: `setup --repo-settings` writes a ruleset with the required checks and the queue ([README](../README.md#the-merge-queue)); your CI must run on `merge_group` |
 | `checks` | `[]` | `{name, run, timeout_minutes}`: shell commands that prove a change works, run after every change in a clean environment |
 | `fix_passes` | `2` | how many times the builder may fix red checks in a row |

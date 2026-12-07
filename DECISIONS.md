@@ -56,3 +56,12 @@ never by brightboost's own author associations. A plan reads the brightboost iss
 wrote it, as fenced data, and a person reads the plan; builds and revisions read the copy the plan
 was made from, so nothing written there after gate 1 reaches them. The claude CLI loads user
 settings only, so brightboost's own `.claude/` hooks never run beside the model's login.
+
+## D5. The bot's commits are Conventional Commits
+
+brightboost's CI lints every commit of a pull request with commitlint's `config-conventional`, and
+the harness wrote subjects such as `<the issue's title> (#n)`, `Revise #n` and `Fix the checks
+(#n)`, which have no type. #174's build went red on the fork for its commit's subject alone, and
+the bot cannot reword a commit it has pushed. `commit_style` is `conventional`: an item titled
+`type(scope): …` gives every commit of its work that type and scope, any other `chore`, so title a
+request that way to choose its type.

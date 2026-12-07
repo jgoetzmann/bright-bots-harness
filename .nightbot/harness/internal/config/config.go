@@ -20,21 +20,24 @@ const Dir = ".nightbot"
 
 // Config is .nightbot/config.json.
 type Config struct {
-	Repo               string         `json:"repo"`
-	DefaultBranch      string         `json:"default_branch"`
-	BotLogin           string         `json:"bot_login"`
-	Operator           string         `json:"operator"`
-	Timezone           string         `json:"timezone"`
-	CommandPrefix      string         `json:"command_prefix"`
-	LabelPrefix        string         `json:"label_prefix"`
-	BranchPrefix       string         `json:"branch_prefix"`
-	StateBranch        string         `json:"state_branch"`
-	RunWorkflow        string         `json:"run_workflow"`
-	CIWorkflow         string         `json:"ci_workflow"`
-	RequiredChecks     []string       `json:"required_checks"`
-	AutoMerge          bool           `json:"auto_merge"`
-	MergeQueue         bool           `json:"merge_queue"`
-	MergeMethod        string         `json:"merge_method"`
+	Repo           string   `json:"repo"`
+	DefaultBranch  string   `json:"default_branch"`
+	BotLogin       string   `json:"bot_login"`
+	Operator       string   `json:"operator"`
+	Timezone       string   `json:"timezone"`
+	CommandPrefix  string   `json:"command_prefix"`
+	LabelPrefix    string   `json:"label_prefix"`
+	BranchPrefix   string   `json:"branch_prefix"`
+	StateBranch    string   `json:"state_branch"`
+	RunWorkflow    string   `json:"run_workflow"`
+	CIWorkflow     string   `json:"ci_workflow"`
+	RequiredChecks []string `json:"required_checks"`
+	AutoMerge      bool     `json:"auto_merge"`
+	MergeQueue     bool     `json:"merge_queue"`
+	MergeMethod    string   `json:"merge_method"`
+	// CommitStyle is how the harness writes its commits' subjects: "plain" ("Add hello (#12)"),
+	// or "conventional" ("chore: add hello (#12)") for a repository whose CI lints commits.
+	CommitStyle        string         `json:"commit_style"`
 	Checks             []Check        `json:"checks"`
 	FixPasses          int            `json:"fix_passes"`
 	ReviewRounds       map[string]int `json:"review_rounds"`
@@ -327,6 +330,7 @@ func (c *Config) applyDefaults() {
 	def(&c.RunWorkflow, "nightbot-run.yml")
 	def(&c.CIWorkflow, "CI")
 	def(&c.MergeMethod, "squash")
+	def(&c.CommitStyle, "plain")
 	def(&c.StatusIssueTitle, "Night bot status")
 	def(&c.PlansDir, "plans")
 	if u := c.Upstream; u != nil {

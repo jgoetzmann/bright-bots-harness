@@ -121,15 +121,19 @@ type Review struct {
 	SubmittedAt       time.Time `json:"submitted_at"`
 }
 
-// Run is a workflow run.
+// Run is a workflow run, as the API and a workflow_run event's payload show it.
 type Run struct {
 	ID         int64     `json:"id"`
+	Name       string    `json:"name"`
 	Status     string    `json:"status"`
 	Conclusion string    `json:"conclusion"`
 	HTMLURL    string    `json:"html_url"`
 	HeadBranch string    `json:"head_branch"`
 	HeadSHA    string    `json:"head_sha"`
 	CreatedAt  time.Time `json:"created_at"`
+	HeadRepo   *struct {
+		FullName string `json:"full_name"`
+	} `json:"head_repository"`
 }
 
 // Job is a job of a workflow run.
@@ -227,6 +231,8 @@ type Client interface {
 	PutRuleset(name string, ruleset map[string]any) error
 	DispatchWorkflow(file, ref string, inputs map[string]string) error
 	ListRuns(file, status string) ([]*Run, error)
+	// RunsOn lists the workflow runs, of any workflow, on commit sha.
+	RunsOn(sha string) ([]*Run, error)
 	GetRun(id int64) (*Run, error)
 	CancelRun(id int64) error
 	FailedJobs(runID int64) ([]*Job, error)

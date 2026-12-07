@@ -63,7 +63,7 @@ jobs:
       product: ${{ steps.plan.outputs.product }}
       fork: ${{ steps.plan.outputs.fork }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }} # one version of the harness and its config for all three jobs
           persist-credentials: false
@@ -71,7 +71,7 @@ jobs:
       - name: The bot's token from a GitHub App, when one is set up
         id: app
         if: vars.NIGHTBOT_APP_ID != ''
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.NIGHTBOT_APP_ID }}
           private-key: ${{ secrets.NIGHTBOT_APP_PRIVATE_KEY }}
@@ -97,7 +97,7 @@ jobs:
           nightbot plan "${args[@]}"
 
       - if: steps.plan.outputs.action != 'none'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: plan
           path: ${{ runner.temp }}/plan/plan.json
@@ -112,7 +112,7 @@ jobs:
       contents: read # the model may read; it writes nothing to GitHub
       actions: read # a CI fix reads the failed jobs' logs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }} # one version of the harness and its config for all three jobs
           fetch-depth: 0
@@ -122,7 +122,7 @@ jobs:
         with:
           save: "false" # restore only: nothing this job builds may reach the jobs with the bot's token
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: plan
           path: ${{ runner.temp }}/plan
@@ -146,9 +146,10 @@ jobs:
           echo "NIGHTBOT_PRODUCT=$RUNNER_TEMP/product" >> "$GITHUB_ENV"
 
       - if: needs.plan.outputs.hosted == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          package-manager-cache: false # nothing this job caches may reach another job
 
       # Your repository's toolchain: add the setup steps your checks (config.json "checks") need
       # here, e.g. actions/setup-python or actions/setup-go, and install your dependencies. A
@@ -169,7 +170,7 @@ jobs:
         run: exec nightbot work --plan "$RUNNER_TEMP/plan/plan.json" --out "$RUNNER_TEMP/out" ${NIGHTBOT_PRODUCT:+--product "$NIGHTBOT_PRODUCT"}
 
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: work
           path: ${{ runner.temp }}/out
@@ -188,7 +189,7 @@ jobs:
       pull-requests: write
       actions: write # start the next run
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }} # one version of the harness and its config for all three jobs
           fetch-depth: 0
@@ -197,19 +198,19 @@ jobs:
       - name: The bot's token from a GitHub App, when one is set up
         id: app
         if: vars.NIGHTBOT_APP_ID != ''
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.NIGHTBOT_APP_ID }}
           private-key: ${{ secrets.NIGHTBOT_APP_PRIVATE_KEY }}
 
       - uses: ./.github/actions/nightbot
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: plan
           path: ${{ runner.temp }}/plan
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         continue-on-error: true
         with:
           name: work

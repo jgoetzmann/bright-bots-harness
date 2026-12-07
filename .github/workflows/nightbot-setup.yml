@@ -21,14 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: The bot's token from a GitHub App, when one is set up
         id: app
         if: vars.NIGHTBOT_APP_ID != ''
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.NIGHTBOT_APP_ID }}
           private-key: ${{ secrets.NIGHTBOT_APP_PRIVATE_KEY }}

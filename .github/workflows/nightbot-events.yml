@@ -57,7 +57,7 @@ jobs:
       pull-requests: write
       actions: write # start and cancel runs of nightbot-run.yml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
@@ -65,7 +65,7 @@ jobs:
       - name: The bot's token from a GitHub App, when one is set up
         id: app
         if: vars.NIGHTBOT_APP_ID != ''
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.NIGHTBOT_APP_ID }}
           private-key: ${{ secrets.NIGHTBOT_APP_PRIVATE_KEY }}
